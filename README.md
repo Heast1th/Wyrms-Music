@@ -47,14 +47,25 @@ No subas `.env` ni compartas tokens o cookies.
 YouTube puede pedir inicio de sesión cuando el bot se ejecuta desde IPs de hosting. Para configurarlo:
 
 1. Exporta las cookies de tu propia cuenta de YouTube en formato Netscape como `cookies.txt`, usando la [guía de cookies de yt-dlp](https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies) o una extensión de navegador de confianza. No uses servicios online para exportarlas.
-2. Codifícalas en base64 en tu propio equipo:
-   - Windows PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("cookies.txt")) | Set-Clipboard`
-   - macOS: `base64 cookies.txt | tr -d '\n' | pbcopy`
-   - Linux: `base64 -w 0 cookies.txt | xclip -selection clipboard`, o genera `cookies.b64` y cópialo manualmente.
-3. En FadeHost, abre **Settings → Environment variables** y añade `YOUTUBE_COOKIES_B64` con el valor copiado directamente allí. **No lo pegues en este chat ni en GitHub.**
+2. Como FadeHost limita las variables a 2000 caracteres, comprime las cookies antes de codificarlas en base64. En Windows PowerShell, ejecuta:
+
+   ```powershell
+   $path = "C:\Users\KIEFERS\Downloads\cookies youtube\cookies.txt";
+   $bytes = [IO.File]::ReadAllBytes($path);
+   $ms = [IO.MemoryStream]::new();
+   $gzip = [IO.Compression.GzipStream]::new($ms, [IO.Compression.CompressionMode]::Compress);
+   $gzip.Write($bytes, 0, $bytes.Length);
+   $gzip.Dispose();
+   $base64 = [Convert]::ToBase64String($ms.ToArray());
+   $base64 | Set-Clipboard;
+   $null
+   ```
+
+   Si usas otra ruta, cámbiala. El comando copia el base64 comprimido al portapapeles sin mostrarlo. En macOS puedes usar `gzip -c cookies.txt | base64 | tr -d '\n' | pbcopy`; en Linux, `gzip -c cookies.txt | base64 -w 0 | xclip -selection clipboard`.
+3. En FadeHost, abre **Settings → Environment variables** y añade `YOUTUBE_COOKIES_B64` con el valor copiado directamente allí. **No lo pegues en este chat ni en GitHub.** El bot detecta automáticamente si el base64 está comprimido; también acepta base64 normal si mide menos de 2000 caracteres.
 4. Pulsa **Redeploy** y revisa la consola.
 
-El bot decodifica las cookies en un archivo temporal con permisos `600` y lo elimina después de cada extracción. Elimina también los archivos locales `cookies.txt` y `cookies.b64` cuando termines.
+El bot decodifica y, si corresponde, descomprime las cookies en un archivo temporal con permisos `600`, y lo elimina después de cada extracción. Elimina también los archivos locales `cookies.txt` y `cookies.b64` cuando termines.
 
 ## Configuración de Discord
 

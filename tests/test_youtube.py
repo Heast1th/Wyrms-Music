@@ -1,4 +1,5 @@
 import base64
+import gzip
 import os
 import stat
 from pathlib import Path
@@ -54,6 +55,13 @@ def test_track_from_info() -> None:
 
 def test_decode_cookies_b64() -> None:
     assert decode_cookies_b64(encode_cookies(COOKIE_CONTENT)) == COOKIE_CONTENT
+
+
+def test_decode_cookies_b64_gzip() -> None:
+    compressed = gzip.compress(COOKIE_CONTENT.encode("utf-8"))
+    encoded = base64.b64encode(compressed).decode("ascii")
+
+    assert decode_cookies_b64(encoded) == COOKIE_CONTENT
 
 
 def test_decode_cookies_b64_rejects_invalid_value() -> None:
