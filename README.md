@@ -11,7 +11,7 @@ Bot de Discord para reproducir música de YouTube, desplegado gratuitamente en F
 - `/queue`: muestra la canción actual y hasta diez canciones pendientes.
 - `/stop`: detiene la reproducción, vacía la cola y desconecta el canal de voz.
 
-El bot permanece conectado a Discord aunque no reproduzca audio. `/stop` solo libera el canal de voz.
+El bot permanece conectado a Discord aunque no reproduzca audio. `/stop` solo libera el canal de voz. Para entrar a un canal de voz, usa `/play` mientras estás dentro de él.
 
 ## Desarrollo local
 
@@ -22,7 +22,7 @@ Requisitos: Python 3.12 o superior, `uv`, FFmpeg y libopus.
 3. Ejecuta las pruebas con `uv run pytest`.
 4. Inicia el bot con `uv run python bot.py` o `uv run wyrms-music`.
 
-No subas `.env` ni compartas el token del bot.
+No subas `.env` ni compartas tokens o cookies.
 
 ## Despliegue gratuito en FadeHost
 
@@ -32,6 +32,20 @@ No subas `.env` ni compartas el token del bot.
 4. En las variables de entorno, añade `DISCORD_TOKEN` con el token del bot de Discord. No lo escribas en el código ni lo compartas en esta conversación.
 5. Pulsa **Deploy**. FadeHost detecta Python desde `requirements.txt` y ejecuta `bot.py`.
 6. Observa la consola en vivo para confirmar que el bot inicia sesión. Cada push en `main` redepliega el bot.
+
+## YouTube con cookies en FadeHost
+
+YouTube puede pedir inicio de sesión cuando el bot se ejecuta desde IPs de hosting. Para configurarlo:
+
+1. Exporta las cookies de tu propia cuenta de YouTube en formato Netscape como `cookies.txt`, usando la [guía de cookies de yt-dlp](https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies) o una extensión de navegador de confianza. No uses servicios online para exportarlas.
+2. Codifícalas en base64 en tu propio equipo:
+   - Windows PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("cookies.txt")) | Set-Clipboard`
+   - macOS: `base64 cookies.txt | tr -d '\n' | pbcopy`
+   - Linux: `base64 -w 0 cookies.txt | xclip -selection clipboard`, o genera `cookies.b64` y cópialo manualmente.
+3. En FadeHost, abre **Settings → Environment variables** y añade `YOUTUBE_COOKIES_B64` con el valor copiado directamente allí. **No lo pegues en este chat ni en GitHub.**
+4. Pulsa **Redeploy** y revisa la consola.
+
+El bot decodifica las cookies en un archivo temporal con permisos `600` y lo elimina después de cada extracción. Elimina también los archivos locales `cookies.txt` y `cookies.b64` cuando termines.
 
 ## Configuración de Discord
 
@@ -43,8 +57,9 @@ No subas `.env` ni compartas el token del bot.
 
 ## Seguridad y límites
 
-- No subas tokens ni archivos `.env` al repositorio.
+- No subas tokens, cookies ni archivos `.env` al repositorio.
+- Usa cookies de tu propia cuenta y elimínalas localmente cuando termines.
 - El plan gratuito de FadeHost tiene límites de memoria, CPU, disco y tráfico; la música puede consumir más recursos que un bot utilitario.
-- YouTube puede bloquear las IP de algunos proveedores de hosting.
+- YouTube puede bloquear las IP de algunos proveedores de hosting incluso con cookies.
 - El uso de YouTube está sujeto a sus condiciones y a los derechos de autor.
 - Ejecuta una sola instancia del bot por servidor de Discord.

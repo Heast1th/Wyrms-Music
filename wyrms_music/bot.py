@@ -162,4 +162,8 @@ def main() -> None:
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
+    if not os.environ.get("YOUTUBE_COOKIES_B64"):
+        log.warning(
+            "YOUTUBE_COOKIES_B64 no está configurada; YouTube puede requerir cookies"
+        )
     bot.run(token, reconnect=True)

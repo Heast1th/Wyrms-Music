@@ -1,4 +1,8 @@
 import asyncio
+import base64
+import binascii
+import os
+import tempfile
 from typing import Any
 
 import yt_dlp
@@ -25,9 +29,48 @@ def search_target(query: str) -> str:
     return f"ytsearch1:{query}"
 
 
+def decode_cookies_b64(encoded: str) -> str:
+    try:
+        decoded = base64.b64decode("".join(encoded.split()), validate=True)
+        return decoded.decode("utf-8")
+    except (binascii.Error, UnicodeDecodeError) as exc:
+        raise ValueError("YOUTUBE_COOKIES_B64 no es válido") from exc
+
+
+def _cookie_file_from_env() -> str | None:
+    encoded = os.environ.get("YOUTUBE_COOKIES_B64")
+    if not encoded:
+        return None
+    content = decode_cookies_b64(encoded)
+    if not content.strip():
+        raise ValueError("YOUTUBE_COOKIES_B64 está vacío")
+    if not content.endswith("\n"):
+        content += "\n"
+    fd, path = tempfile.mkstemp(prefix="wyrms-cookies-", suffix=".txt")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(content)
+        os.chmod(path, 0o600)
+    except Exception:
+        os.unlink(path)
+        raise
+    return path
+
+
 def _extract(target: str) -> dict[str, Any]:
-    with yt_dlp.YoutubeDL(YDL_OPTIONS) as ydl:
-        info = ydl.extract_info(target, download=False)
+    cookie_path = _cookie_file_from_env()
+    options = dict(YDL_OPTIONS)
+    if cookie_path:
+        options["cookiefile"] = cookie_path
+    try:
+        with yt_dlp.YoutubeDL(options) as ydl:
+            info = ydl.extract_info(target, download=False)
+    finally:
+        if cookie_path:
+            try:
+                os.unlink(cookie_path)
+            except FileNotFoundError:
+                pass
     if not info:
         raise ValueError("No se encontró la canción")
     if "entries" in info:
