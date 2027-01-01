@@ -1,8 +1,10 @@
 import asyncio
 import base64
 import binascii
+import gzip
 import os
 import tempfile
+import zlib
 from typing import Any
 
 import yt_dlp
@@ -32,9 +34,17 @@ def search_target(query: str) -> str:
 def decode_cookies_b64(encoded: str) -> str:
     try:
         decoded = base64.b64decode("".join(encoded.split()), validate=True)
-        return decoded.decode("utf-8")
-    except (binascii.Error, UnicodeDecodeError) as exc:
+    except binascii.Error as exc:
         raise ValueError("YOUTUBE_COOKIES_B64 no es válido") from exc
+    if decoded.startswith(b"\x1f\x8b"):
+        try:
+            decoded = gzip.decompress(decoded)
+        except (OSError, EOFError, zlib.error) as exc:
+            raise ValueError("YOUTUBE_COOKIES_B64 comprimido no es válido") from exc
+    try:
+        return decoded.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError("YOUTUBE_COOKIES_B64 no contiene texto válido") from exc
 
 
 def _cookie_file_from_env() -> str | None:
