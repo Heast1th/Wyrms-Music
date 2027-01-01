@@ -39,7 +39,7 @@ No subas `.env` ni compartas tokens o cookies.
 2. Elige **Host a bot** y conecta tu repositorio de GitHub `Heast1th/Wyrms-Music`.
 3. Selecciona la rama `main`.
 4. En las variables de entorno, añade `DISCORD_TOKEN` con el token del bot de Discord. No lo escribas en el código ni lo compartas en esta conversación.
-5. Pulsa **Deploy**. FadeHost detecta Python desde `requirements.txt` y ejecuta `bot.py`.
+5. Pulsa **Deploy**. FadeHost detecta Python desde `requirements.txt` y ejecuta `bot.py` (el plan free tiene limite de 3 por dia).
 6. Observa la consola en vivo para confirmar que el bot inicia sesión. Cada push en `main` redepliega el bot.
 
 ## YouTube con cookies en FadeHost
@@ -50,7 +50,7 @@ YouTube puede pedir inicio de sesión cuando el bot se ejecuta desde IPs de host
 2. Como FadeHost limita las variables a 2000 caracteres, comprime las cookies antes de codificarlas en base64. En Windows PowerShell, ejecuta:
 
    ```powershell
-   $path = "C:\Users\KIEFERS\Downloads\cookies youtube\cookies.txt";
+   $path = "C:\Users\Kuser\cookies.txt";
    $bytes = [IO.File]::ReadAllBytes($path);
    $ms = [IO.MemoryStream]::new();
    $gzip = [IO.Compression.GzipStream]::new($ms, [IO.Compression.CompressionMode]::Compress);
