@@ -65,6 +65,8 @@ YouTube puede pedir inicio de sesión cuando el bot se ejecuta desde IPs de host
 3. En FadeHost, abre **Settings → Environment variables** y añade `YOUTUBE_COOKIES_B64` con el valor copiado directamente allí. **No lo pegues en este chat ni en GitHub.** El bot detecta automáticamente si el base64 está comprimido; también acepta base64 normal si mide menos de 2000 caracteres.
 4. Pulsa **Redeploy** y revisa la consola.
 
+Si el base64 supera 2000 caracteres, divídelo en fragmentos y crea variables `YOUTUBE_COOKIES_B64_1`, `YOUTUBE_COOKIES_B64_2`, etc., cada una con menos de 2000 caracteres. Elimina el valor de `YOUTUBE_COOKIES_B64` para que el bot use los fragmentos; los concatena en orden antes de decodificar y, si corresponde, descomprimir.
+
 El bot decodifica y, si corresponde, descomprime las cookies en un archivo temporal con permisos `600`, y lo elimina después de cada extracción. Elimina también los archivos locales `cookies.txt` y `cookies.b64` cuando termines.
 
 ## Configuración de Discord

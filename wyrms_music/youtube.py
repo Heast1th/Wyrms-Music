@@ -47,8 +47,29 @@ def decode_cookies_b64(encoded: str) -> str:
         raise ValueError("YOUTUBE_COOKIES_B64 no contiene texto válido") from exc
 
 
+def _encoded_cookies_from_env() -> str | None:
+    single = os.environ.get("YOUTUBE_COOKIES_B64")
+    if single:
+        return single
+    prefix = "YOUTUBE_COOKIES_B64_"
+    chunks = []
+    for key, value in os.environ.items():
+        if not key.startswith(prefix):
+            continue
+        suffix = key[len(prefix) :]
+        if suffix.isdigit() and value:
+            chunks.append((int(suffix), value))
+    if not chunks:
+        return None
+    return "".join(value for _, value in sorted(chunks))
+
+
+def cookies_configured() -> bool:
+    return _encoded_cookies_from_env() is not None
+
+
 def _cookie_file_from_env() -> str | None:
-    encoded = os.environ.get("YOUTUBE_COOKIES_B64")
+    encoded = _encoded_cookies_from_env()
     if not encoded:
         return None
     content = decode_cookies_b64(encoded)

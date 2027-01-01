@@ -8,6 +8,8 @@ import pytest
 
 from wyrms_music.youtube import (
     _cookie_file_from_env,
+    _encoded_cookies_from_env,
+    cookies_configured,
     decode_cookies_b64,
     search_target,
     track_from_info,
@@ -62,6 +64,19 @@ def test_decode_cookies_b64_gzip() -> None:
     encoded = base64.b64encode(compressed).decode("ascii")
 
     assert decode_cookies_b64(encoded) == COOKIE_CONTENT
+
+
+def test_encoded_cookies_from_env_chunks(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    encoded = encode_cookies(COOKIE_CONTENT)
+    midpoint = len(encoded) // 2
+    monkeypatch.delenv("YOUTUBE_COOKIES_B64", raising=False)
+    monkeypatch.setenv("YOUTUBE_COOKIES_B64_1", encoded[:midpoint])
+    monkeypatch.setenv("YOUTUBE_COOKIES_B64_2", encoded[midpoint:])
+
+    assert _encoded_cookies_from_env() == encoded
+    assert cookies_configured()
 
 
 def test_decode_cookies_b64_rejects_invalid_value() -> None:

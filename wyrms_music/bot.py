@@ -8,6 +8,7 @@ from discord.ext import commands
 from .manager import MusicManager
 from .sources import resolve_input
 from .tracks import format_duration
+from .youtube import cookies_configured
 
 log = logging.getLogger(__name__)
 
@@ -172,8 +173,8 @@ def main() -> None:
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
-    if not os.environ.get("YOUTUBE_COOKIES_B64"):
+    if not cookies_configured():
         log.warning(
-            "YOUTUBE_COOKIES_B64 no está configurada; YouTube puede requerir cookies"
+            "Configura YOUTUBE_COOKIES_B64 o YOUTUBE_COOKIES_B64_1, _2, ...; YouTube puede requerir cookies"
         )
     bot.run(token, reconnect=True)
