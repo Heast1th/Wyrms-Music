@@ -8,6 +8,7 @@ class Track:
     url: str
     duration: int | None
     requested_by: str
+    kind: str = "youtube"
 
 
 class TrackQueue:

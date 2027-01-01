@@ -77,7 +77,11 @@ class MusicManager:
                 if voice is None or not voice.is_connected():
                     return
                 try:
-                    stream_url = await resolve_stream_url(track.url)
+                    stream_url = (
+                        await resolve_stream_url(track.url)
+                        if track.kind == "youtube"
+                        else track.url
+                    )
                     done = asyncio.Event()
                     loop = asyncio.get_running_loop()
                     source = discord.FFmpegPCMAudio(

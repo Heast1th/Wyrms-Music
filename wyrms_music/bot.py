@@ -6,8 +6,8 @@ from discord import app_commands
 from discord.ext import commands
 
 from .manager import MusicManager
+from .sources import resolve_input
 from .tracks import format_duration
-from .youtube import resolve_track
 
 log = logging.getLogger(__name__)
 
@@ -30,8 +30,10 @@ bot = WyrmsBot(
 manager = MusicManager(bot)
 
 
-@bot.tree.command(name="play", description="Reproduce una canción de YouTube")
-@app_commands.describe(query="Nombre de la canción o URL de YouTube")
+@bot.tree.command(name="play", description="Reproduce YouTube, audio directo o radio")
+@app_commands.describe(
+    query="Búsqueda de YouTube, URL de YouTube, audio directo o radio"
+)
 async def play(interaction: discord.Interaction, query: str) -> None:
     if interaction.guild is None:
         await interaction.response.send_message(
@@ -46,7 +48,15 @@ async def play(interaction: discord.Interaction, query: str) -> None:
         return
     await interaction.response.defer(thinking=True)
     try:
-        track = await resolve_track(query, interaction.user.display_name)
+        track = await resolve_input(query, interaction.user.display_name)
+    except Exception:
+        log.exception("Could not resolve play input")
+        await interaction.followup.send(
+            "No pude obtener la fuente. Prueba con una búsqueda de YouTube o un enlace directo de audio/radio.",
+            ephemeral=True,
+        )
+        return
+    try:
         voice = interaction.guild.voice_client
         if voice is None:
             await voice_state.channel.connect()
@@ -60,7 +70,7 @@ async def play(interaction: discord.Interaction, query: str) -> None:
     except Exception:
         log.exception("Play command failed")
         await interaction.followup.send(
-            "No pude reproducir esa canción. Revisa el nombre o la URL.",
+            "No pude reproducir esa fuente. Revisa la URL o los logs.",
             ephemeral=True,
         )
 

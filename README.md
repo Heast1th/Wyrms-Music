@@ -1,17 +1,26 @@
 # Wyrms Music
 
-Bot de Discord para reproducir música de YouTube, desplegado gratuitamente en FadeHost.
+Bot de Discord para reproducir música de YouTube, audio directo y radio, desplegado gratuitamente en FadeHost.
 
 ## Comandos
 
-- `/play <búsqueda o URL>`: añade una canción de YouTube a la cola.
+- `/play <búsqueda, URL de YouTube, audio directo o radio>`: añade una fuente a la cola.
 - `/pause`: pausa la canción actual.
 - `/resume`: reanuda la canción pausada.
 - `/skip`: salta la canción actual.
-- `/queue`: muestra la canción actual y hasta diez canciones pendientes.
+- `/queue`: muestra la fuente actual y hasta diez fuentes pendientes.
 - `/stop`: detiene la reproducción, vacía la cola y desconecta el canal de voz.
 
 El bot permanece conectado a Discord aunque no reproduzca audio. `/stop` solo libera el canal de voz. Para entrar a un canal de voz, usa `/play` mientras estás dentro de él.
+
+## Fuentes de reproducción
+
+- Búsqueda de YouTube: `/play lofi hip hop`.
+- URL de YouTube: `/play https://www.youtube.com/watch?v=...`.
+- Audio directo: `/play https://example.com/cancion.mp3`.
+- Radio o stream: `/play https://example.com/stream`.
+
+Si YouTube falla, puedes usar un enlace directo de audio o radio. No se puede garantizar que YouTube siempre acepte la reproducción desde un hosting.
 
 ## Desarrollo local
 
@@ -61,5 +70,5 @@ El bot decodifica las cookies en un archivo temporal con permisos `600` y lo eli
 - Usa cookies de tu propia cuenta y elimínalas localmente cuando termines.
 - El plan gratuito de FadeHost tiene límites de memoria, CPU, disco y tráfico; la música puede consumir más recursos que un bot utilitario.
 - YouTube puede bloquear las IP de algunos proveedores de hosting incluso con cookies.
-- El uso de YouTube está sujeto a sus condiciones y a los derechos de autor.
+- El uso de YouTube, audio directo y radio está sujeto a las condiciones de cada fuente y a los derechos de autor.
 - Ejecuta una sola instancia del bot por servidor de Discord.
