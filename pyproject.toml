@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "wyrms-music"
+version = "0.1.0"
+description = "Discord music bot for YouTube"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "discord.py>=2.4.0,<3",
+    "yt-dlp>=2025.1.1",
+    "PyNaCl>=1.5.0,<2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8,<9",
+    "pytest-asyncio>=0.24,<1",
+]
+
+[project.scripts]
+wyrms-music = "wyrms_music.bot:main"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
